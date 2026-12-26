@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="API_BanHang/API_BanHang.csproj" Id="967ec16b-37ca-4bab-85fd-a1d4309d0a06" />
+  <Project Path="API_GateWay/API_GateWay.csproj" Id="4368570f-69fc-46f0-b61f-f35f77fd67de" />
+  <Project Path="Thuongmaidientu/Thuongmaidientu.csproj" />
+</Solution>

@@ -173,7 +173,6 @@ BEGIN
 END
 GO
 
--- 3. SẢN PHẨM & TỒN KHO (Phân trang chuẩn)
 CREATE OR ALTER PROCEDURE sp_sanpham_tao
     @MaDanhMuc INT,
     @TenSanPham NVARCHAR(255),
@@ -216,9 +215,6 @@ BEGIN
 END
 GO
 
--- ==========================================
--- 4. GIỎ HÀNG
--- ==========================================
 CREATE OR ALTER PROCEDURE sp_giohang_them
     @MaNguoiDung INT,
     @MaSanPham INT,
@@ -251,7 +247,6 @@ BEGIN
 END
 GO
 
--- Stored Procedure này sẽ lấy toàn bộ đồ trong giỏ hàng để tạo thành Đơn hàng
 CREATE OR ALTER PROCEDURE sp_donhang_dathang
     @MaNguoiDung INT,
     @MaKhuyenMai INT = NULL,
@@ -261,7 +256,6 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
     
-    -- Tính tổng tiền từ giỏ hàng
     DECLARE @TongTien DECIMAL(18,2);
     SELECT @TongTien = SUM(sp.gia * gh.soluong)
     FROM giohang gh JOIN sanpham sp ON gh.masanpham = sp.id

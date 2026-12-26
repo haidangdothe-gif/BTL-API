@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thương Mại Điện Tử - Trang Chủ</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">
+            <span class="logo-badge">🛒</span>
+            <span>THƯƠNG MẠI ĐIỆN TỬ</span>
+        </a>
+        <nav>
+            <a href="index.html" class="active">Trang chủ</a>
+            <a href="cart.html">Giỏ hàng & Đơn hàng</a>
+            <a href="admin.html">Quản trị & Báo cáo</a>
+            <a href="login.html" id="userNav">Đăng nhập</a>
+        </nav>
+    </header>
+
+    <section class="hero-banner">
+        <div class="hero-inner">
+            <div class="hero-text">
+                <h1>Mua sắm trực tuyến nhanh chóng & tiện lợi</h1>
+                <p>Khám phá hàng nghìn sản phẩm chính hãng với mức giá ưu đãi, thanh toán linh hoạt và giao hàng tận nơi.</p>
+            </div>
+            <div class="hero-pills">
+                <div class="hero-pill"><strong>2.000+</strong>Sản phẩm</div>
+                <div class="hero-pill"><strong>COD / CK</strong>Thanh toán</div>
+                <div class="hero-pill"><strong>24/7</strong>Hỗ trợ</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h3>📂 Danh mục sản phẩm</h3>
+            <ul class="category-list" id="categoryList">
+                <li class="active" onclick="filterByCategory(null, this, 'Tất cả sản phẩm')">
+                    <span>✨</span><span>Tất cả sản phẩm</span>
+                </li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <h2 id="sectionTitle">Tất cả sản phẩm</h2>
+                    <span class="count-badge" id="productCount">Đang tải...</span>
+                </div>
+                <div class="search-wrap">
+                    <input type="text" id="searchInput" placeholder="🔍 Tìm kiếm tên sản phẩm..." oninput="searchProducts()">
+                </div>
+            </div>
+
+            <div class="product-grid" id="productGrid">
+                <div class="status-msg">Đang tải danh sách sản phẩm...</div>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/home.js"></script>
+</body>
+</html>

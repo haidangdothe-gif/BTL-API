@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập & Đăng ký - Thương Mại Điện Tử</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">
+            <span class="logo-badge">🛒</span>
+            <span>THƯƠNG MẠI ĐIỆN TỬ</span>
+        </a>
+        <nav>
+            <a href="index.html">Trang chủ</a>
+            <a href="cart.html">Giỏ hàng & Đơn hàng</a>
+            <a href="admin.html">Quản trị & Báo cáo</a>
+            <a href="login.html" class="active" id="userNav">Đăng nhập</a>
+        </nav>
+    </header>
+
+    <div class="auth-page">
+        <div class="auth-shell">
+            <div class="auth-banner">
+                <div>
+                    <h2>Mua sắm tiện lợi mỗi ngày</h2>
+                    <p>Đăng nhập tài khoản để lưu giỏ hàng, săn mã giảm giá thành viên và theo dõi đơn hàng nhanh chóng.</p>
+                </div>
+                <ul class="auth-features">
+                    <li>🚚 Giao hàng nhanh toàn quốc, kiểm tra trước khi nhận</li>
+                    <li>🎁 Ưu đãi độc quyền & voucher giảm giá mỗi ngày</li>
+                    <li>🛡️ Cam kết chính hãng, hỗ trợ đổi trả linh hoạt</li>
+                </ul>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Đăng nhập</div>
+                    <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Đăng ký</div>
+                </div>
+
+                <!-- FORM ĐĂNG NHẬP -->
+                <div id="formLogin">
+                    <div class="form-group">
+                        <label for="loginUser">Tên đăng nhập</label>
+                        <input type="text" id="loginUser" placeholder="Nhập tên đăng nhập...">
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPass">Mật khẩu</label>
+                        <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') handleLogin()">
+                    </div>
+                    <button class="btn-submit" onclick="handleLogin()">Đăng nhập</button>
+                </div>
+
+                <!-- FORM ĐĂNG KÝ -->
+                <div id="formRegister" style="display: none;">
+                    <div class="form-group">
+                        <label for="regUser">Tên đăng nhập</label>
+                        <input type="text" id="regUser" placeholder="Nhập tên tài khoản...">
+                    </div>
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" placeholder="Nhập địa chỉ email...">
+                    </div>
+                    <div class="form-group">
+                        <label for="regPass">Mật khẩu</label>
+                        <input type="password" id="regPass" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') handleRegister()">
+                    </div>
+                    <button class="btn-submit" onclick="handleRegister()">Tạo tài khoản</button>
+                </div>
+
+                <div id="statusBox" class="error-detail"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        function switchTab(mode) {
+            document.getElementById("statusBox").textContent = "";
+            if (mode === 'login') {
+                document.getElementById("tabLogin").classList.add("active");
+                document.getElementById("tabRegister").classList.remove("active");
+                document.getElementById("formLogin").style.display = "block";
+                document.getElementById("formRegister").style.display = "none";
+            } else {
+                document.getElementById("tabRegister").classList.add("active");
+                document.getElementById("tabLogin").classList.remove("active");
+                document.getElementById("formRegister").style.display = "block";
+                document.getElementById("formLogin").style.display = "none";
+            }
+        }
+
+        async function handleLogin() {
+            const tenDangNhap = document.getElementById("loginUser").value.trim();
+            const matKhau = document.getElementById("loginPass").value.trim();
+            const statusBox = document.getElementById("statusBox");
+
+            if (!tenDangNhap || !matKhau) {
+                statusBox.style.color = "#dc2626";
+                statusBox.textContent = "Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu!";
+                return;
+            }
+
+            statusBox.style.color = "#2563eb";
+            statusBox.textContent = "Đang đăng nhập...";
+
+            const possibleEndpoints = [
+                `${API_BASE_URL}/NguoiDung/dang-nhap`,
+                `${API_BASE_URL}/NguoiDung/dangnhap`,
+                `${API_BASE_URL}/NguoiDung/login`
+            ];
+
+            for (const url of possibleEndpoints) {
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            taiKhoan: tenDangNhap,
+                            tenDangNhap: tenDangNhap,
+                            matKhau: matKhau
+                        })
+                    });
+
+                    if (res.status !== 404) {
+                        if (res.ok) {
+                            const data = await res.json();
+                            const userObj = data.user || data.nguoiDung || data.data || data;
+
+                            localStorage.setItem("token", data.token || "");
+                            localStorage.setItem("maNguoiDung", userObj.id ?? userObj.maNguoiDung ?? 1);
+                            localStorage.setItem("tenDangNhap", userObj.tendangnhap ?? userObj.tenDangNhap ?? userObj.taiKhoan ?? tenDangNhap);
+                            localStorage.setItem("vaiTro", userObj.vaitro ?? userObj.vaiTro ?? "KhachHang");
+
+                            showToast(`Đăng nhập thành công! Xin chào ${tenDangNhap}`, "success");
+                            setTimeout(() => {
+                                if (tenDangNhap.toLowerCase() === "admin" || (userObj.vaitro ?? userObj.vaiTro) === "Admin") {
+                                    window.location.href = "admin.html";
+                                } else {
+                                    window.location.href = "index.html";
+                                }
+                            }, 500);
+                            return;
+                        } else {
+                            const errMsg = await res.text();
+                            statusBox.style.color = "#dc2626";
+                            statusBox.textContent = `Sai tên đăng nhập hoặc mật khẩu!\n${errMsg}`;
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    statusBox.style.color = "#dc2626";
+                    statusBox.textContent = "Không kết nối được tới máy chủ. Vui lòng kiểm tra Backend đã chạy chưa.";
+                    return;
+                }
+            }
+
+            statusBox.style.color = "#dc2626";
+            statusBox.textContent = "Không tìm thấy dịch vụ đăng nhập.";
+        }
+
+        async function handleRegister() {
+            const tenDangNhap = document.getElementById("regUser").value.trim();
+            const email = document.getElementById("regEmail").value.trim();
+            const matKhau = document.getElementById("regPass").value.trim();
+            const statusBox = document.getElementById("statusBox");
+
+            if (!tenDangNhap || !matKhau || !email) {
+                statusBox.style.color = "#dc2626";
+                statusBox.textContent = "Vui lòng nhập đầy đủ Tên đăng nhập, Email và Mật khẩu!";
+                return;
+            }
+
+            const possibleEndpoints = [
+                `${API_BASE_URL}/NguoiDung/dang-ky`,
+                `${API_BASE_URL}/NguoiDung/dangky`,
+                `${API_BASE_URL}/NguoiDung/register`
+            ];
+
+            for (const url of possibleEndpoints) {
+                try {
+                    const res = await fetch(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            taiKhoan: tenDangNhap,
+                            tenDangNhap: tenDangNhap,
+                            matKhau: matKhau,
+                            email: email,
+                            vaiTro: "KhachHang"
+                        })
+                    });
+
+                    if (res.status !== 404) {
+                        if (res.ok) {
+                            showToast("Đăng ký tài khoản thành công!", "success");
+                            switchTab('login');
+                            document.getElementById("loginUser").value = tenDangNhap;
+                            return;
+                        } else {
+                            const errMsg = await res.text();
+                            statusBox.style.color = "#dc2626";
+                            statusBox.textContent = `Không thể đăng ký: ${errMsg}`;
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    statusBox.style.color = "#dc2626";
+                    statusBox.textContent = "Không kết nối được tới máy chủ.";
+                    return;
+                }
+            }
+
+            statusBox.style.color = "#dc2626";
+            statusBox.textContent = "Không tìm thấy dịch vụ đăng ký.";
+        }
+    </script>
+</body>
+</html>

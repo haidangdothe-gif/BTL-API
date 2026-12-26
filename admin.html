@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản trị & Báo cáo doanh thu - Thương Mại Điện Tử</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <a href="index.html" class="logo">
+            <span class="logo-badge">🛒</span>
+            <span>THƯƠNG MẠI ĐIỆN TỬ</span>
+        </a>
+        <nav>
+            <a href="index.html">Trang chủ</a>
+            <a href="cart.html">Giỏ hàng & Đơn hàng</a>
+            <a href="admin.html" class="active">Quản trị & Báo cáo</a>
+            <a href="login.html" id="userNav">Đăng nhập</a>
+        </nav>
+    </header>
+
+    <div class="admin-page">
+        <!-- 3 Thẻ chỉ số KPI tổng quan -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon green">💰</div>
+                <div>
+                    <div class="kpi-label">Tổng doanh thu</div>
+                    <div class="kpi-value" id="kpiRevenue">0 ₫</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon blue">📦</div>
+                <div>
+                    <div class="kpi-label">Tổng số đơn hàng</div>
+                    <div class="kpi-value" id="kpiOrders">0 đơn</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange">🏆</div>
+                <div>
+                    <div class="kpi-label">Sản phẩm bán chạy #1</div>
+                    <div class="kpi-value" id="kpiTopName" style="font-size:17px;">Đang tải...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh lọc thời gian -->
+        <div class="filter-bar">
+            <label for="tuNgay">Từ ngày:</label>
+            <input type="date" id="tuNgay" value="2026-01-01">
+            <label for="denNgay">Đến ngày:</label>
+            <input type="date" id="denNgay" value="2026-12-31">
+            <button class="btn-filter" onclick="loadRevenue()">🔍 Lọc báo cáo</button>
+        </div>
+
+        <!-- 2 Bảng báo cáo -->
+        <div class="admin-grid">
+            <div class="panel-card">
+                <h3>📊 Báo cáo Doanh Thu theo ngày</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Ngày</th>
+                            <th>Số đơn</th>
+                            <th>Tổng doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="revenueBody">
+                        <tr><td colspan="3" style="text-align:center;color:#64748b;">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="panel-card">
+                <h3>🔥 Top 10 Sản Phẩm Bán Chạy</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hạng</th>
+                            <th>Sản phẩm</th>
+                            <th>Đã bán</th>
+                            <th>Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topProductBody">
+                        <tr><td colspan="4" style="text-align:center;color:#64748b;">Đang tải...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            loadRevenue();
+            loadTopProducts();
+        });
+
+        async function loadRevenue() {
+            const tbody = document.getElementById("revenueBody");
+            const tuNgay = document.getElementById("tuNgay").value || "2026-01-01";
+            const denNgay = document.getElementById("denNgay").value || "2026-12-31";
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/BaoCao/doanh-thu?tuNgay=${tuNgay}&denNgay=${denNgay}`);
+                const data = await res.json();
+                tbody.innerHTML = "";
+
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:#64748b;">Chưa có dữ liệu doanh thu trong khoảng thời gian này.</td></tr>`;
+                    document.getElementById("kpiRevenue").textContent = "0 ₫";
+                    document.getElementById("kpiOrders").textContent = "0 đơn";
+                    return;
+                }
+
+                let totalRev = 0;
+                let totalOrd = 0;
+
+                data.forEach(row => {
+                    const ngay = (row.ngay || "").split("T")[0];
+                    const soDon = Number(row.soDonHang || 0);
+                    const doanhThu = Number(row.tongDoanhThu || 0);
+                    totalOrd += soDon;
+                    totalRev += doanhThu;
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td style="font-weight:600;">${ngay}</td>
+                            <td><span class="qty-pill">${soDon} đơn</span></td>
+                            <td style="color:#ef4444;font-weight:800;">${formatCurrency(doanhThu)}</td>
+                        </tr>`;
+                });
+
+                document.getElementById("kpiRevenue").textContent = formatCurrency(totalRev);
+                document.getElementById("kpiOrders").textContent = `${totalOrd} đơn`;
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="3" style="color:#dc2626;text-align:center;">Lỗi tải báo cáo doanh thu.</td></tr>`;
+            }
+        }
+
+        async function loadTopProducts() {
+            const tbody = document.getElementById("topProductBody");
+            try {
+                const res = await fetch(`${API_BASE_URL}/BaoCao/top-san-pham?soLuong=10`);
+                const data = await res.json();
+                tbody.innerHTML = "";
+
+                if (!data || data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#64748b;">Chưa có dữ liệu sản phẩm bán chạy.</td></tr>`;
+                    document.getElementById("kpiTopName").textContent = "Chưa có";
+                    return;
+                }
+
+                document.getElementById("kpiTopName").textContent = data[0].tenSanPham || `#${data[0].maSanPham}`;
+
+                data.forEach((sp, index) => {
+                    const rank = index + 1;
+                    const rankClass = rank <= 3 ? `rank-${rank}` : "";
+                    const img = getProductImage(sp);
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><span class="rank-badge ${rankClass}">${rank}</span></td>
+                            <td>
+                                <div class="mini-prod">
+                                    <img src="${img}" alt="${sp.tenSanPham}" onerror="this.src='images/phone.svg'">
+                                    <div>
+                                        <div style="font-weight:700;color:#0f172a;">${sp.tenSanPham}</div>
+                                        <div style="font-size:12px;color:#64748b;">Mã SP: #${sp.maSanPham}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="qty-pill">${sp.tongSoLuongBan}</span></td>
+                            <td style="color:#1e40af;font-weight:800;">${formatCurrency(sp.tongDoanhThu)}</td>
+                        </tr>`;
+                });
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color:#dc2626;text-align:center;">Lỗi tải top sản phẩm.</td></tr>`;
+            }
+        }
+    </script>
+</body>
+</html>
