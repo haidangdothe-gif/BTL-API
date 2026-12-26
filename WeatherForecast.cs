@@ -1,4 +1,4 @@
-namespace Thuongmaidientu
+namespace API_BanHang
 {
     public class WeatherForecast
     {

@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using System.Collections.Generic;
 using System.Data;
 using Thuongmaidientu.Models;
 
@@ -21,23 +22,23 @@ namespace Thuongmaidientu.Repositories
             {
                 var parameters = new DynamicParameters();
                 parameters.Add("@MaNguoiDung", request.MaNguoiDung);
-                parameters.Add("@DiaChi", request.DiaChiGiaoHang);
-                parameters.Add("@SDT", request.SoDienThoai);
-                parameters.Add("@GhiChu", request.GhiChu);
+                parameters.Add("@MaKhuyenMai", request.MaKhuyenMai);
+                parameters.Add("@PhuongThucThanhToan", request.PhuongThucThanhToan);
 
                 db.Execute("sp_donhang_dathang", parameters, commandType: CommandType.StoredProcedure);
             }
         }
+
         public IEnumerable<LichSuDonHangDTO> LayLichSuDonHang(int maNguoiDung)
         {
             using (var db = new SqlConnection(_chuoiKetNoi))
             {
                 string sql = @"
-                    SELECT id AS Id, ngaydat AS NgayDat, trangthai AS TrangThai, 
-                           diachigiaohang AS DiaChiGiaoHang, tongtien AS TongTien
+                    SELECT id AS Id, makhuyenmai AS MaKhuyenMai, tongtien AS TongTien, 
+                           trangthaidon AS TrangThaiDon, trangthaigiao AS TrangThaiGiao
                     FROM donhang 
-                    WHERE manguoidung = @MaNguoiDung 
-                    ORDER BY ngaydat DESC";
+                    WHERE manguoidung = @MaNguoiDung AND daxoa = 0
+                    ORDER BY id DESC";
 
                 return db.Query<LichSuDonHangDTO>(sql, new { MaNguoiDung = maNguoiDung });
             }
@@ -58,11 +59,12 @@ namespace Thuongmaidientu.Repositories
                 return db.Query<ChiTietDonHangDTO>(sql, new { IdDonHang = idDonHang });
             }
         }
+
         public void CapNhatTrangThai(int idDonHang, string trangThaiMoi)
         {
             using (var db = new SqlConnection(_chuoiKetNoi))
             {
-                string sql = "UPDATE donhang SET trangthai = @TrangThai WHERE id = @IdDonHang";
+                string sql = "UPDATE donhang SET trangthaidon = @TrangThai WHERE id = @IdDonHang";
                 db.Execute(sql, new { TrangThai = trangThaiMoi, IdDonHang = idDonHang });
             }
         }

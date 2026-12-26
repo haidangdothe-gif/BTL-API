@@ -18,9 +18,9 @@ namespace Thuongmaidientu.Controllers
         [HttpPost("chot-don")]
         public IActionResult ChotDon([FromBody] DatHangRequest request)
         {
-            if (string.IsNullOrEmpty(request.DiaChiGiaoHang) || string.IsNullOrEmpty(request.SoDienThoai))
+            if (string.IsNullOrEmpty(request.PhuongThucThanhToan))
             {
-                return BadRequest(new { thongBao = "Vui lòng nhập đầy đủ địa chỉ và số điện thoại giao hàng!" });
+                return BadRequest(new { thongBao = "Vui lòng chọn phương thức thanh toán!" });
             }
 
             try
@@ -33,6 +33,7 @@ namespace Thuongmaidientu.Controllers
                 return BadRequest(new { thongBao = "Lỗi khi đặt hàng: " + ex.Message });
             }
         }
+
         [HttpGet("lich-su/{maNguoiDung}")]
         public IActionResult LayLichSu(int maNguoiDung)
         {
@@ -48,9 +49,10 @@ namespace Thuongmaidientu.Controllers
 
             return Ok(chiTiet);
         }
+
         [HttpPut("cap-nhat-trang-thai")]
         public IActionResult CapNhatTrangThai([FromBody] CapNhatTrangThaiRequest request)
-        {Thầ
+        {
             if (string.IsNullOrEmpty(request.TrangThaiMoi))
             {
                 return BadRequest(new { thongBao = "Vui lòng nhập trạng thái mới!" });

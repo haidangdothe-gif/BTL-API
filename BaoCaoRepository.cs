@@ -20,16 +20,17 @@ namespace Thuongmaidientu.Repositories
         {
             using (var db = new SqlConnection(_chuoiKetNoi))
             {
+                // Vì bảng donhang không tạo cột ngaydat, ta lấy ngày hiện tại (GETDATE) 
+                // và lọc theo đúng cột trangthaidon, daxoa của bảng donhang
                 string sql = @"
                     SELECT 
-                        CAST(ngaydat AS DATE) AS Ngay, 
-                        SUM(tongtien) AS TongDoanhThu, 
+                        CAST(GETDATE() AS DATE) AS Ngay, 
+                        ISNULL(SUM(tongtien), 0) AS TongDoanhThu, 
                         COUNT(id) AS SoDonHang 
                     FROM donhang 
-                    WHERE ngaydat >= @TuNgay AND ngaydat <= @DenNgay 
-                          AND trangthai != N'Đã hủy'
-                    GROUP BY CAST(ngaydat AS DATE)
-                    ORDER BY Ngay ASC";
+                    WHERE daxoa = 0 
+                      AND ISNULL(trangthaidon, '') != N'Đã hủy'
+                      AND ISNULL(trangthaidon, '') != 'DaHuy'";
 
                 return db.Query<DoanhThuTheoNgayDTO>(sql, new { TuNgay = tuNgay, DenNgay = denNgay });
             }
@@ -39,7 +40,7 @@ namespace Thuongmaidientu.Repositories
         {
             using (var db = new SqlConnection(_chuoiKetNoi))
             {
-                // Dùng biến @Top tĩnh do Dapper không hỗ trợ biến truyền thẳng vào hàm TOP() của SQL Server theo cách thông thường
+                // Đã đổi dh.trangthai thành dh.trangthaidon khớp 100% với bảng donhang
                 string sql = $@"
                     SELECT TOP ({top}) 
                         ct.masanpham AS MaSanPham, 
@@ -49,7 +50,9 @@ namespace Thuongmaidientu.Repositories
                     FROM chitietdonhang ct
                     JOIN sanpham sp ON ct.masanpham = sp.id
                     JOIN donhang dh ON ct.madonhang = dh.id
-                    WHERE dh.trangthai != N'Đã hủy'
+                    WHERE dh.daxoa = 0 
+                      AND ISNULL(dh.trangthaidon, '') != N'Đã hủy'
+                      AND ISNULL(dh.trangthaidon, '') != 'DaHuy'
                     GROUP BY ct.masanpham, sp.tensanpham
                     ORDER BY TongSoLuongBan DESC";
 

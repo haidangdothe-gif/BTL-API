@@ -3,17 +3,17 @@
     public class DatHangRequest
     {
         public int MaNguoiDung { get; set; }
-        public string DiaChiGiaoHang { get; set; }
-        public string SoDienThoai { get; set; }
-        public string GhiChu { get; set; }
+        public int? MaKhuyenMai { get; set; }
+        public string PhuongThucThanhToan { get; set; }
     }
+
     public class LichSuDonHangDTO
     {
-        public int Id { get; set; } 
-        public DateTime NgayDat { get; set; }
-        public string TrangThai { get; set; }
-        public string DiaChiGiaoHang { get; set; }
+        public int Id { get; set; }
+        public int? MaKhuyenMai { get; set; }
         public decimal TongTien { get; set; }
+        public string TrangThaiDon { get; set; }
+        public string TrangThaiGiao { get; set; }
     }
 
     public class ChiTietDonHangDTO
@@ -24,6 +24,7 @@
         public decimal DonGia { get; set; }
         public decimal ThanhTien { get; set; }
     }
+
     public class CapNhatTrangThaiRequest
     {
         public int IdDonHang { get; set; }

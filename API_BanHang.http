@@ -1,0 +1,6 @@
+@API_BanHang_HostAddress = http://localhost:5142
+
+GET {{API_BanHang_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
